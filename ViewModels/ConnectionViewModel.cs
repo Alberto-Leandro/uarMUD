@@ -1,5 +1,5 @@
 using System.Windows.Input;
-using TesteWPF.Core;
+using uarMUD.Core;
 
 namespace uarMUD.ViewModels;
 

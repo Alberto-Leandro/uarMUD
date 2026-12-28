@@ -14,26 +14,30 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <ScrollViewer Grid.Row="0" Margin="10" x:Name="OutputScrollViewer">
-            <ItemsControl ItemsSource="{Binding GameOutput}">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <TextBlock Text="{Binding}" Foreground="White" TextWrapping="Wrap"
-                                   FontFamily="Consolas" FontSize="14"
-                                   AutomationProperties.LiveSetting="Polite"/>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </ScrollViewer>
+        <ListBox Grid.Row="0" Margin="10" x:Name="OutputList"
+                 ItemsSource="{Binding OutputLines}"
+                 Background="Black" BorderThickness="0"
+                 VerticalAlignment="Stretch"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding}" Foreground="White" TextWrapping="Wrap"
+                               FontFamily="Consolas" FontSize="14"
+                               AutomationProperties.LiveSetting="Polite"/>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
 
-        <TextBox Grid.Row="1" Margin="10"
-                 Text="{Binding CommandText, UpdateSourceTrigger=PropertyChanged}"
+        <TextBox Grid.Row="1" Margin="10,0,10,10" x:Name="InputTextBox"
+                 Height="30"
+                 Background="#111111" Foreground="White"
+                 CaretBrush="White"
+                 Text="{Binding Input, UpdateSourceTrigger=PropertyChanged}"
+                 KeyDown="Input_KeyDown"
                  FontFamily="Consolas" FontSize="14"
+                 VerticalContentAlignment="Center"
                  AutomationProperties.Name="Comando"
                  AutomationProperties.HelpText="Digite o comando aqui e pressione Enter">
-            <TextBox.InputBindings>
-                <KeyBinding Key="Enter" Command="{Binding SendCommandCommand}" />
-            </TextBox.InputBindings>
         </TextBox>
     </Grid>
 </Window>
