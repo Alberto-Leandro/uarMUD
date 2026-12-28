@@ -1,0 +1,39 @@
+<Window x:Class="uarMUD.Views.GameWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:uarMUD.Views"
+        xmlns:vm="clr-namespace:uarMUD.ViewModels"
+        mc:Ignorable="d"
+        Title="uarMUD - Game" Height="600" Width="800" Background="Black"
+        AutomationProperties.Name="">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Grid.Row="0" Margin="10" x:Name="OutputScrollViewer">
+            <ItemsControl ItemsSource="{Binding GameOutput}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" Foreground="White" TextWrapping="Wrap"
+                                   FontFamily="Consolas" FontSize="14"
+                                   AutomationProperties.LiveSetting="Polite"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <TextBox Grid.Row="1" Margin="10"
+                 Text="{Binding CommandText, UpdateSourceTrigger=PropertyChanged}"
+                 FontFamily="Consolas" FontSize="14"
+                 AutomationProperties.Name="Comando"
+                 AutomationProperties.HelpText="Digite o comando aqui e pressione Enter">
+            <TextBox.InputBindings>
+                <KeyBinding Key="Enter" Command="{Binding SendCommandCommand}" />
+            </TextBox.InputBindings>
+        </TextBox>
+    </Grid>
+</Window>
