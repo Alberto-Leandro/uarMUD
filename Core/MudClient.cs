@@ -40,7 +40,7 @@ public class MudClient : IDisposable
                 int bytesRead = await _stream!.ReadAsync(buffer, 0, buffer.Length, token);
                 if (bytesRead == 0) break;
 
-                string data = Encoding.ASCII.GetString(buffer, 0, bytesRead);
+                string data = Encoding.GetEncoding("ISO-8859-1").GetString(buffer, 0, bytesRead);
                 DataReceived?.Invoke(this, data);
             }
         }
@@ -58,7 +58,7 @@ public class MudClient : IDisposable
     {
         if (!_isConnected || _stream == null) return;
 
-        byte[] data = Encoding.ASCII.GetBytes(command + "\n");
+        byte[] data = Encoding.GetEncoding("ISO-8859-1").GetBytes(command + "\n");
         await _stream.WriteAsync(data, 0, data.Length);
     }
 

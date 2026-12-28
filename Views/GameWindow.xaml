@@ -7,8 +7,9 @@
         xmlns:vm="clr-namespace:uarMUD.ViewModels"
         mc:Ignorable="d"
         Title="uarMUD - Game" Height="600" Width="800" Background="Black"
-        AutomationProperties.Name="">
-    <Grid>
+        Language="pt-BR"
+        AutomationProperties.Name="Janela do Jogo">
+    <Grid PreviewKeyDown="Window_PreviewKeyDown">
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
@@ -18,26 +19,24 @@
                  ItemsSource="{Binding OutputLines}"
                  Background="Black" BorderThickness="0"
                  VerticalAlignment="Stretch"
+                 GotFocus="OutputList_GotFocus"
                  ScrollViewer.VerticalScrollBarVisibility="Auto">
             <ListBox.ItemTemplate>
                 <DataTemplate>
                     <TextBlock Text="{Binding}" Foreground="White" TextWrapping="Wrap"
-                               FontFamily="Consolas" FontSize="14"
-                               AutomationProperties.LiveSetting="Polite"/>
+                               FontFamily="Consolas" FontSize="14"/>
                 </DataTemplate>
             </ListBox.ItemTemplate>
         </ListBox>
 
         <TextBox Grid.Row="1" Margin="10,0,10,10" x:Name="InputTextBox"
-                 Height="30"
+                 Height="75" AcceptsReturn="False" TextWrapping="Wrap"
                  Background="#111111" Foreground="White"
                  CaretBrush="White"
                  Text="{Binding Input, UpdateSourceTrigger=PropertyChanged}"
                  KeyDown="Input_KeyDown"
                  FontFamily="Consolas" FontSize="14"
-                 VerticalContentAlignment="Center"
-                 AutomationProperties.Name="Comando"
-                 AutomationProperties.HelpText="Digite o comando aqui e pressione Enter">
+                 VerticalContentAlignment="Top">
         </TextBox>
     </Grid>
 </Window>

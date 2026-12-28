@@ -26,13 +26,7 @@ public class GameViewModel : ViewModelBase, IDisposable
     public string Input
     {
         get => _input;
-        set
-        {
-            if (SetProperty(ref _input, value))
-            {
-                OnInputChanged(value);
-            }
-        }
+        set => SetProperty(ref _input, value);
     }
 
     public ObservableCollection<string> CommandHistory => _commandHistory;
@@ -54,56 +48,18 @@ public class GameViewModel : ViewModelBase, IDisposable
         NextCommand = new RelayCommand(_ => ExecuteNextCommand());
     }
 
-    private void OnInputChanged(string value)
-    {
-        if (!string.IsNullOrEmpty(value))
-        {
-            // Jogador começou a digitar, pausa a fala automática (VIPMud style)
-            _screenReader.Pause();
-        }
-        else
-        {
-            // Campo de entrada limpo, retoma a fala
-            _screenReader.Resume();
-        }
-    }
-
-    private void ExecutePreviousCommand()
-    {
-        if (_commandHistory.Count > 0 && _historyIndex < _commandHistory.Count - 1)
-        {
-            _historyIndex++;
-            Input = _commandHistory[_commandHistory.Count - 1 - _historyIndex];
-        }
-    }
-
-    private void ExecuteNextCommand()
-    {
-        if (_historyIndex > 0)
-        {
-            _historyIndex--;
-            Input = _commandHistory[_commandHistory.Count - 1 - _historyIndex];
-        }
-        else if (_historyIndex == 0)
-        {
-            _historyIndex = -1;
-            Input = string.Empty;
-        }
-    }
-
     private void OnDataReceived(object? sender, string data)
     {
-        // Garante que o UI thread atualize a propriedade
         App.Current.Dispatcher.Invoke(() =>
         {
-            Output += data;
-            var lines = data.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.RemoveEmptyEntries);
+            var lines = data.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.None);
             foreach (var line in lines)
             {
-                OutputLines.Add(line);
-                // Log para debug visual se necessário
-                System.Diagnostics.Debug.WriteLine($"Mud Received: {line}");
-                _screenReader.QueueSpeech(line);
+                if (!string.IsNullOrEmpty(line))
+                {
+                    OutputLines.Add(line);
+                    _screenReader.QueueSpeech(line);
+                }
             }
         });
     }
@@ -113,7 +69,6 @@ public class GameViewModel : ViewModelBase, IDisposable
         App.Current.Dispatcher.Invoke(() =>
         {
             const string msg = "*** Desconectado do servidor ***";
-            Output += $"\n{msg}\n";
             OutputLines.Add(msg);
             _screenReader.QueueSpeech(msg, interrupt: true);
         });
@@ -122,15 +77,33 @@ public class GameViewModel : ViewModelBase, IDisposable
     private async Task ExecuteSend()
     {
         var cmd = Input;
-        if (!string.IsNullOrWhiteSpace(cmd))
-        {
-            _commandHistory.Add(cmd);
-            _historyIndex = -1;
-        }
+        _commandHistory.Add(cmd);
+        _historyIndex = _commandHistory.Count;
         Input = string.Empty;
-        _screenReader.Resume(); // Garante retomada após envio
-        _screenReader.Stop();   // Limpa fila pendente para dar prioridade ao novo estado
         await _mudClient.SendCommandAsync(cmd);
+    }
+
+    private void ExecutePreviousCommand()
+    {
+        if (_historyIndex > 0)
+        {
+            _historyIndex--;
+            Input = _commandHistory[_historyIndex];
+        }
+    }
+
+    private void ExecuteNextCommand()
+    {
+        if (_historyIndex < _commandHistory.Count - 1)
+        {
+            _historyIndex++;
+            Input = _commandHistory[_historyIndex];
+        }
+        else
+        {
+            _historyIndex = _commandHistory.Count;
+            Input = string.Empty;
+        }
     }
 
     public void Dispose()
