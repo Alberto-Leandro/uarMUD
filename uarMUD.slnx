@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="uarMUD.csproj" />
+  <Project Path="uarMUD.Tests/uarMUD.Tests.csproj" />
+</Solution>

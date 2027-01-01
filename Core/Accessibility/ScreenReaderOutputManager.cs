@@ -5,16 +5,32 @@ using System.Threading.Tasks;
 
 namespace uarMUD.Core.Accessibility;
 
+public interface IScreenReaderDriver
+{
+    void Speak(string text);
+    void Braille(string text);
+    void Stop();
+}
+
+public class NvdaDriver : IScreenReaderDriver
+{
+    public void Speak(string text) => NvdaController.Speak(text);
+    public void Braille(string text) => NvdaController.Braille(text);
+    public void Stop() => NvdaController.Stop();
+}
+
 public class ScreenReaderOutputManager : IDisposable
 {
     private readonly ConcurrentQueue<string> _speechQueue = new();
     private readonly CancellationTokenSource _cts = new();
+    private readonly IScreenReaderDriver _driver;
     private bool _isSpeaking;
     private bool _isPaused;
     private bool _autoSpeakEnabled = true;
 
-    public ScreenReaderOutputManager()
+    public ScreenReaderOutputManager(IScreenReaderDriver? driver = null)
     {
+        _driver = driver ?? new NvdaDriver();
         Task.Run(ProcessQueue, _cts.Token);
     }
 
@@ -46,7 +62,7 @@ public class ScreenReaderOutputManager : IDisposable
     public void Stop()
     {
         while (_speechQueue.TryDequeue(out _));
-        NvdaController.Stop();
+        _driver.Stop();
     }
 
     public void Pause()
@@ -67,8 +83,8 @@ public class ScreenReaderOutputManager : IDisposable
             {
                 if (!_isPaused && _speechQueue.TryDequeue(out var text))
                 {
-                    NvdaController.Speak(text);
-                    NvdaController.Braille(text);
+                    _driver.Speak(text);
+                    _driver.Braille(text);
 
                     // Pequeno delay para evitar sobreposição excessiva se necessário
                     // O NVDA gerencia sua própria fila interna, mas aqui podemos controlar o fluxo

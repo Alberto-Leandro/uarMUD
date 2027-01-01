@@ -11,9 +11,13 @@
 
   <ItemGroup>
     <Compile Remove="docs_old\**" />
+    <Compile Remove="uarMUD.Tests\**" />
     <EmbeddedResource Remove="docs_old\**" />
+    <EmbeddedResource Remove="uarMUD.Tests\**" />
     <None Remove="docs_old\**" />
+    <None Remove="uarMUD.Tests\**" />
     <Page Remove="docs_old\**" />
+    <Page Remove="uarMUD.Tests\**" />
   </ItemGroup>
 
 </Project>
